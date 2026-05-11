@@ -13,10 +13,30 @@ Work Log:
 - Fixed same issues in checkout page's handleAddAddress function
 - Fixed fetchAddresses error handling in both addresses page and checkout page
 - Fixed pre-existing build error: wrapped useSearchParams() in Suspense boundary on /products page
-- Verified build succeeds with all changes
 
 Stage Summary:
 - Fixed hydration error by removing nested <Link> in ProductCard, replaced with programmatic navigation
 - Fixed Save Address by adding client-side validation + server error feedback
 - Fixed products page Suspense boundary issue for clean build
 - All 4 files modified: product-card.tsx, addresses/page.tsx, checkout/page.tsx, products/page.tsx
+
+---
+Task ID: 2
+Agent: Main Agent
+Task: Fix Admin Panel access on any domain - /admin route should open admin panel after login
+
+Work Log:
+- Investigated admin routing: middleware.ts, admin layout, login page, sidebar
+- Found critical bug: middleware uses `jsonwebtoken` library which requires Node.js crypto API, but Next.js middleware runs on Edge Runtime where Node.js crypto is unavailable
+- verifyToken() silently caught errors and returned null, causing middleware to always redirect to /admin/login
+- Replaced jsonwebtoken with `jose` library (Edge Runtime compatible, uses Web Crypto API) in middleware
+- Added client-side auth check on admin dashboard page (redirects to login if not admin)
+- Added auto-redirect on admin login page (if already logged in as admin, goes to dashboard)
+- Verified full flow: /admin without auth → 307 redirect to /admin/login → login → /admin dashboard 200 OK
+- Build succeeds, all tests pass
+
+Stage Summary:
+- Fixed admin panel access by replacing jsonwebtoken with jose (Edge Runtime compatible) in middleware
+- Added client-side auth guards on admin dashboard and login pages
+- Admin flow works: /admin → login → dashboard on any domain
+- Files modified: src/middleware.ts, src/app/admin/page.tsx, src/app/admin/login/page.tsx

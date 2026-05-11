@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { ShoppingCart, Users, Package, IndianRupee, TrendingUp, AlertTriangle } from 'lucide-react';
 import StatsCard from '@/components/admin/stats-card';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
+import { useAuthStore } from '@/lib/store';
 
 interface DashboardData {
   stats: {
@@ -57,16 +59,30 @@ const statusColors: Record<string, string> = {
 };
 
 export default function AdminDashboard() {
+  const router = useRouter();
+  const { user } = useAuthStore();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Client-side auth check - middleware handles server-side protection
+    if (!user || user.role !== 'admin') {
+      router.push('/admin/login');
+      return;
+    }
+
     fetch('/api/admin/dashboard')
-      .then((r) => r.json())
-      .then((d) => setData(d))
+      .then((r) => {
+        if (r.status === 401 || r.status === 403) {
+          router.push('/admin/login');
+          return null;
+        }
+        return r.json();
+      })
+      .then((d) => { if (d) setData(d); })
       .catch(console.error)
       .finally(() => setLoading(false));
-  }, []);
+  }, [user, router]);
 
   if (loading) {
     return (
