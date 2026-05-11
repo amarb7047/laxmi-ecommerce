@@ -44,7 +44,10 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (!user) { router.push('/login'); return; }
     fetch('/api/addresses')
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error('Failed to fetch addresses');
+        return r.json();
+      })
       .then((d) => {
         const addrs = d.addresses || [];
         setAddresses(addrs);
@@ -52,24 +55,35 @@ export default function CheckoutPage() {
         if (defaultAddr) setSelectedAddress(defaultAddr.id);
         else if (addrs.length > 0) setSelectedAddress(addrs[0].id);
       })
-      .catch(console.error);
+      .catch((err) => { console.error(err); toast.error('Failed to load addresses'); });
   }, [user, router]);
 
   const handleAddAddress = async () => {
+    // Client-side validation
+    if (!newAddress.fullName.trim()) { toast.error('Full name is required'); return; }
+    if (!newAddress.phone.trim() || newAddress.phone.trim().length < 10) { toast.error('Valid phone number is required'); return; }
+    if (!newAddress.addressLine1.trim()) { toast.error('Address line 1 is required'); return; }
+    if (!newAddress.city.trim()) { toast.error('City is required'); return; }
+    if (!newAddress.state.trim()) { toast.error('State is required'); return; }
+    if (!newAddress.pincode.trim() || newAddress.pincode.trim().length < 6) { toast.error('Valid pincode is required'); return; }
+
     try {
       const res = await fetch('/api/addresses', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...newAddress, isDefault: addresses.length === 0 }),
       });
+      const data = await res.json();
       if (res.ok) {
-        const data = await res.json();
         setAddresses([...addresses, data.address]);
         setSelectedAddress(data.address.id);
         setShowNewAddress(false);
+        setNewAddress({ label: 'Home', fullName: '', phone: '', addressLine1: '', addressLine2: '', city: '', state: '', pincode: '' });
         toast.success('Address added');
+      } else {
+        toast.error(data.error || 'Failed to add address');
       }
-    } catch { toast.error('Failed to add address'); }
+    } catch { toast.error('Failed to add address. Please try again.'); }
   };
 
   const handlePlaceOrder = async () => {

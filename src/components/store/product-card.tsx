@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { useCartStore, useAuthStore } from '@/lib/store';
 import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
 
 interface ProductCardProps {
   product: {
@@ -29,6 +30,7 @@ interface ProductCardProps {
 export default function ProductCard({ product }: ProductCardProps) {
   const addItem = useCartStore((s) => s.addItem);
   const user = useAuthStore((s) => s.user);
+  const router = useRouter();
   const images: string[] = JSON.parse(product.images || '[]');
   const imageUrl = images[0] || '/logo.svg';
   const hasDiscount = product.salePrice && product.salePrice < product.price;
@@ -61,6 +63,16 @@ export default function ProductCard({ product }: ProductCardProps) {
       slug: product.slug,
     });
     toast.success('Added to cart!');
+  };
+
+  const handleWishlist = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user) {
+      toast.error('Please login to add to wishlist');
+      return;
+    }
+    router.push('/account/wishlist');
   };
 
   return (
@@ -105,11 +117,14 @@ export default function ProductCard({ product }: ProductCardProps) {
             >
               <ShoppingCart className="h-3.5 w-3.5" />
             </Button>
-            <Link href={`/account/wishlist`} onClick={(e) => e.stopPropagation()}>
-              <Button size="icon" variant="secondary" className="h-8 w-8 rounded-full shadow-md">
-                <Heart className="h-3.5 w-3.5" />
-              </Button>
-            </Link>
+            <Button
+              size="icon"
+              variant="secondary"
+              className="h-8 w-8 rounded-full shadow-md"
+              onClick={handleWishlist}
+            >
+              <Heart className="h-3.5 w-3.5" />
+            </Button>
           </div>
 
           {/* Out of stock overlay */}

@@ -44,31 +44,53 @@ export default function AddressesPage() {
   const fetchAddresses = async () => {
     try {
       const res = await fetch('/api/addresses');
+      if (!res.ok) {
+        toast.error('Failed to load addresses');
+        return;
+      }
       const data = await res.json();
       setAddresses(data.addresses || []);
-    } catch (err) { console.error(err); }
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to load addresses');
+    }
     finally { setLoading(false); }
   };
 
   const handleSubmit = async () => {
+    // Client-side validation
+    if (!form.fullName.trim()) { toast.error('Full name is required'); return; }
+    if (!form.phone.trim() || form.phone.trim().length < 10) { toast.error('Valid phone number is required'); return; }
+    if (!form.addressLine1.trim()) { toast.error('Address line 1 is required'); return; }
+    if (!form.city.trim()) { toast.error('City is required'); return; }
+    if (!form.state.trim()) { toast.error('State is required'); return; }
+    if (!form.pincode.trim() || form.pincode.trim().length < 6) { toast.error('Valid pincode is required'); return; }
+
     try {
-      const url = editId ? '/api/addresses' : '/api/addresses';
+      const url = '/api/addresses';
       const method = editId ? 'PUT' : 'POST';
       const body = editId ? { ...form, id: editId } : form;
       const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await res.json();
       if (res.ok) {
         toast.success(editId ? 'Address updated' : 'Address added');
         setDialogOpen(false);
         fetchAddresses();
+      } else {
+        toast.error(data.error || 'Failed to save address');
       }
-    } catch { toast.error('Failed to save address'); }
+    } catch { toast.error('Failed to save address. Please try again.'); }
   };
 
   const handleDelete = async (id: string) => {
     try {
       const res = await fetch(`/api/addresses?id=${id}`, { method: 'DELETE' });
       if (res.ok) { toast.success('Address deleted'); fetchAddresses(); }
-    } catch { toast.error('Failed to delete'); }
+      else {
+        const data = await res.json();
+        toast.error(data.error || 'Failed to delete');
+      }
+    } catch { toast.error('Failed to delete address. Please try again.'); }
   };
 
   if (loading) return <div className="min-h-screen flex flex-col"><Navbar /><div className="flex-1 p-8 text-center">Loading...</div><Footer /></div>;
