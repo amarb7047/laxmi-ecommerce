@@ -1,0 +1,137 @@
+# =============================================================
+# .htaccess for InfinityFree — STATIC FALLBACK ONLY
+# =============================================================
+# This .htaccess file is for the scenario where you upload
+# a STATIC export of the Next.js frontend to InfinityFree.
+#
+# ⚠️ WARNING / चेतावनी:
+# This will ONLY serve the frontend HTML/CSS/JS files.
+# ALL backend features (API routes, database, admin panel,
+# cart, checkout, user login) will NOT work on InfinityFree.
+# For full functionality, deploy on Vercel instead.
+#
+# यह सिर्फ frontend HTML/CSS/JS फाइलें serve करेगा।
+# सभी backend features (API, database, admin, cart, checkout)
+# InfinityFree पर काम नहीं करेंगे।
+# पूरी functionality के लिए Vercel पर deploy करें।
+# =============================================================
+
+# -----------------------------------------------------------
+# 1. Enable Rewrite Engine
+# -----------------------------------------------------------
+RewriteEngine On
+
+# -----------------------------------------------------------
+# 2. Force HTTPS (if SSL is available)
+# -----------------------------------------------------------
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# -----------------------------------------------------------
+# 3. Set proper MIME types
+# -----------------------------------------------------------
+AddType text/html .html
+AddType text/css .css
+AddType application/javascript .js .mjs
+AddType application/json .json
+AddType image/svg+xml .svg
+AddType image/png .png
+AddType image/jpeg .jpg .jpeg
+AddType image/webp .webp
+AddType image/gif .gif
+AddType font/woff .woff
+AddType font/woff2 .woff2
+AddType font/ttf .ttf
+AddType font/otf .otf
+AddType application/manifest+json .webmanifest
+
+# -----------------------------------------------------------
+# 4. Enable GZIP Compression
+# -----------------------------------------------------------
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE image/svg+xml
+    AddOutputFilterByType DEFLATE text/xml
+</IfModule>
+
+# -----------------------------------------------------------
+# 5. Cache Control (static assets)
+# -----------------------------------------------------------
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+# -----------------------------------------------------------
+# 6. Security Headers
+# -----------------------------------------------------------
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# -----------------------------------------------------------
+# 7. Next.js Static Export Routing
+# -----------------------------------------------------------
+# For `next export` output, pages are in folders with index.html
+# e.g., /products/page.html or /products/index.html
+#
+# Route: /products -> /products.html or /products/index.html
+# Route: /products/my-product -> /products/my-product.html or /products/my-product/index.html
+
+# Try: exact file → .html extension → folder/index.html → 404
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.*)$ /$1.html [L]
+
+# Try folder/index.html
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}/index.html -f
+RewriteRule ^(.*)$ /$1/index.html [L]
+
+# Try _next folder (static assets from Next.js export)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} ^/_next/
+RewriteRule ^ - [L]
+
+# -----------------------------------------------------------
+# 8. Custom 404 Page
+# -----------------------------------------------------------
+ErrorDocument 404 /404.html
+
+# -----------------------------------------------------------
+# 9. Block access to sensitive files
+# -----------------------------------------------------------
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "\.(env|db|db-journal|sql|log|sh)$">
+    Require all denied
+</FilesMatch>
+
+# -----------------------------------------------------------
+# 10. Disable directory listing
+# -----------------------------------------------------------
+Options -Indexes
+
+# -----------------------------------------------------------
+# 11. Default document
+# -----------------------------------------------------------
+DirectoryIndex index.html index.htm
