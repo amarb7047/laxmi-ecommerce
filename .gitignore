@@ -50,5 +50,34 @@ test
 prompt
 
 server.log
+
 # Skills directory
 /skills/
+
+# Database files
+/db/*.db
+
+# Dev scripts and local config
+/.zscripts/
+Caddyfile
+
+# Agent context
+/agent-ctx/
+
+# Download/generated files
+/download/
+
+# Examples
+/examples/
+
+# Mini services
+/mini-services/
+
+# Worklog
+worklog.md
+
+# Upload directory
+/upload/
+
+# .env.example is OK to commit
+!.env.example
