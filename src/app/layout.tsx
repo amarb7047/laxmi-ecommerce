@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
@@ -18,9 +18,19 @@ export const metadata: Metadata = {
   title: "Laxmi Ecommerce - Premium Shopping Experience",
   description: "Discover luxury products at Laxmi Ecommerce. Shop electronics, fashion, home & living, beauty and more with premium quality and great prices.",
   keywords: ["Laxmi", "ecommerce", "shopping", "fashion", "electronics", "luxury"],
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Laxmi",
+  },
   icons: {
     icon: "/logo.svg",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#c8a456",
 };
 
 export default function RootLayout({

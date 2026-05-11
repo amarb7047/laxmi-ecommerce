@@ -1,0 +1,19 @@
+{
+  "name": "Laxmi Ecommerce",
+  "short_name": "Laxmi",
+  "description": "Premium Shopping Experience - Electronics, Fashion, Home & Living, Beauty",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#c8a456",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "categories": ["shopping", "lifestyle"]
+}
